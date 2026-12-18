@@ -1,0 +1,11 @@
+name: Idea or proposal
+description: Suggest a change, a new dataset or a new board
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposal
+      description: What you want to change and why. If it affects flash, RAM or speed, include an estimate.
+    validations:
+      required: true

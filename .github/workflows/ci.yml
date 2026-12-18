@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: arduino-cli core install arduino:avr@1.8.8
+      - run: arduino-cli compile -b arduino:avr:nano:cpu=atmega328 firmware/nano-lm
+
+  weights:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m py_compile tools/*.py
+      - name: Exported weights match the committed header
+        run: |
+          python tools/export.py places_c8_a_tied
+          git diff --exit-code firmware/nano-lm/weights.h

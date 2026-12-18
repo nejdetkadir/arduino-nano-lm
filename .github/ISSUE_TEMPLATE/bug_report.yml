@@ -1,0 +1,25 @@
+name: Bug report
+description: Something does not build, flash or match the reference
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected and what you got. Paste the full output.
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Board and chip
+      placeholder: e.g. Nano clone, ATmega328PB, CH340, Optiboot
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: arduino-cli version, arduino:avr core version, Python and torch versions, OS
+    validations:
+      required: true

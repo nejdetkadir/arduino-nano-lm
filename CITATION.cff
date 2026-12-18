@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this project, please cite it as below.
+title: "nano-lm: a bit-exact character-level transformer on an Arduino Nano"
+type: software
+authors:
+  - family-names: Bektaş
+    given-names: Nejdet Kadir
+repository-code: https://github.com/nejdetkadir/arduino-nano-lm
+license: MIT
+date-released: 2026-12-18

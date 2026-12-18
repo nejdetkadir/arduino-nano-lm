@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nano-lm</title>
+<style>
+  :root { color-scheme: light dark; --fg: #1d1d1f; --mut: #6e6e73; --bg: #fafafa; --card: #fff; --bd: #d2d2d7; --acc: #0a66c2; --ok: #1a7f37; --bad: #c62828; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #f2f2f2; --mut: #a1a1a6; --bg: #161618; --card: #1f1f22; --bd: #3a3a3e; --acc: #4c9be8; --ok: #3fb950; --bad: #f47067; } }
+  body { font: 15px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .2rem; } p.sub { color: var(--mut); margin: 0 0 1.5rem; }
+  section { background: var(--card); border: 1px solid var(--bd); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+  h2 { font-size: 1rem; margin: 0 0 .8rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; }
+  label { display: flex; flex-direction: column; font-size: .85rem; color: var(--mut); gap: .2rem; }
+  input, select, button { font: inherit; padding: .4rem .6rem; border: 1px solid var(--bd); border-radius: 6px; background: var(--bg); color: var(--fg); }
+  input[type=number] { width: 6rem; } input[type=text] { width: 9rem; }
+  button { background: var(--acc); color: #fff; border-color: var(--acc); cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .chk { flex-direction: row; align-items: center; gap: .4rem; color: var(--fg); }
+  #names { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: .8rem 0 0; }
+  #names li { border: 1px solid var(--bd); border-radius: 999px; padding: .2rem .8rem; }
+  #names li small { color: var(--mut); margin-left: .4rem; }
+  .stat { color: var(--mut); font-size: .9rem; margin-top: .8rem; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  pre { white-space: pre-wrap; font-size: .8rem; color: var(--mut); max-height: 14rem; overflow: auto; margin: .8rem 0 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: .6rem; }
+  th, td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--bd); }
+  th { color: var(--mut); font-weight: 500; }
+</style>
+</head>
+<body>
+<h1>nano-lm</h1>
+<p class="sub">A 13.6K-parameter transformer running on an Arduino Nano (2 KB RAM). Names are generated on the board, one letter at a time.</p>
+
+<section aria-labelledby="h-board">
+  <h2 id="h-board">Board</h2>
+  <div class="row">
+    <label>Port <select id="port"></select></label>
+    <label>Model
+      <select id="model">
+        <option value="places">Place names (GeoNames)</option>
+        <option value="names">First names</option>
+      </select>
+    </label>
+    <button id="flash">Flash model</button>
+    <button id="refresh" type="button" style="background:transparent;color:var(--acc)">Refresh ports</button>
+  </div>
+  <p class="stat">Model on board: <strong id="cur">—</strong></p>
+  <pre id="log" hidden></pre>
+</section>
+
+<section aria-labelledby="h-gen">
+  <h2 id="h-gen">Generate</h2>
+  <form id="gen" class="row">
+    <label>Count <input id="n" type="number" min="1" max="50" value="10"></label>
+    <label>Temperature <input id="temp" type="number" min="0.05" max="3" step="0.05" value="1"></label>
+    <label>Seed <input id="seed" type="number" min="0" value="1"></label>
+    <label>Prefix <input id="prefix" type="text" placeholder="e.g. kara" autocomplete="off"></label>
+    <label class="chk"><input id="check" type="checkbox" checked> Compare with PC reference</label>
+    <label class="chk"><input id="nextseed" type="checkbox" checked> New seed each run</label>
+    <button id="go">Generate</button>
+  </form>
+  <ul id="names" aria-live="polite"></ul>
+  <p class="stat" id="stat"></p>
+</section>
+
+<section aria-labelledby="h-hist">
+  <h2 id="h-hist">History</h2>
+  <table>
+    <thead><tr><th>Model</th><th>Temperature</th><th>Seed</th><th>Prefix</th><th>ms/char</th><th>Reference</th><th>Names</th></tr></thead>
+    <tbody id="hist"></tbody>
+  </table>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const post = (u, b) => fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)}).then(r => r.json());
+const label = {places_c8_a_tied: "Place names", names_c8_a_tied: "First names"};
+
+async function loadPorts() {
+  const ps = await fetch("/api/ports").then(r => r.json());
+  $("port").innerHTML = ps.map(p => `<option>${p}</option>`).join("") || "<option value=''>no board found</option>";
+}
+
+$("refresh").onclick = loadPorts;
+
+$("flash").onclick = async () => {
+  const b = $("flash"); b.disabled = true; b.textContent = "Flashing… (~30 s)";
+  const r = await post("/api/flash", {port: $("port").value, model: $("model").value});
+  $("log").hidden = false; $("log").textContent = r.log || r.error;
+  b.disabled = false; b.textContent = "Flash model";
+  $("cur").textContent = r.ok ? label[{places: "places_c8_a_tied", names: "names_c8_a_tied"}[$("model").value]] : "flash failed";
+};
+
+$("gen").onsubmit = async e => {
+  e.preventDefault();
+  const b = $("go"); b.disabled = true; b.textContent = "Generating…";
+  $("stat").textContent = "";
+  const q = {port: $("port").value, n: +$("n").value, temp: Math.round(+$("temp").value * 100),
+             seed: +$("seed").value, prefix: $("prefix").value, check: $("check").checked};
+  const r = await post("/api/gen", q);
+  b.disabled = false; b.textContent = "Generate";
+  if (r.error) { $("stat").innerHTML = `<span class="bad"></span>`; $("stat").firstChild.textContent = r.error; return; }
+  $("cur").textContent = label[r.model] || r.model;
+  $("names").innerHTML = r.names.map(x => `<li>${x.name}<small>${x.ms} ms</small></li>`).join("");
+  const chars = r.names.reduce((s, x) => s + [...x.name].length - [...q.prefix].length + 1, 0);
+  const mspc = (r.total_ms / chars).toFixed(0);
+  const ref = !("match" in r) ? "—" : r.match ? `<span class="ok">bit-exact</span>` : `<span class="bad">mismatch</span>`;
+  $("stat").innerHTML = `${r.total_ms} ms total · ~${mspc} ms per char · PC reference: ${ref}`;
+  $("hist").insertAdjacentHTML("afterbegin",
+    `<tr><td>${label[r.model] || r.model}</td><td>${q.temp / 100}</td><td>${q.seed}</td><td>${q.prefix || "—"}</td><td>${mspc}</td><td>${ref}</td><td>${r.names.map(x => x.name).join(", ")}</td></tr>`);
+  if ($("nextseed").checked) $("seed").value = q.seed + 1;
+};
+
+loadPorts();
+</script>
+</body>
+</html>

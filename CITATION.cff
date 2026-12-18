@@ -7,4 +7,5 @@ authors:
     given-names: Nejdet Kadir
 repository-code: https://github.com/nejdetkadir/arduino-nano-lm
 license: MIT
-date-released: 2026-12-18
+version: 1.0.0
+date-released: 2026-12-19

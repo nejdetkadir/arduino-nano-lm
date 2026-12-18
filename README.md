@@ -23,9 +23,9 @@ A Python implementation of the same integer arithmetic serves as a reference. On
 
 ## Results
 
-Measured on an ATmega328 Nano clone at 16 MHz with `tools/bench.py`.
+Measured on an ATmega328PB Nano clone at 16 MHz with `tools/bench.py`.
 
-| | |
+| Measure | Value |
 |---|---|
 | Model | 1 layer, d=32, 4 heads, MLP 128, context 8, 30-token vocabulary, tied embeddings |
 | Weights | 13,600 parameters, int8 |

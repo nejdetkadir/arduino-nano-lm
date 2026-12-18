@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+data/raw/
+data/names_*.txt
+runs/*
+!runs/places_c8_a_tied.pt

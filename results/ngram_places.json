@@ -1,0 +1,76 @@
+{
+ "2gram": {
+  "alpha": 0.3,
+  "val": 2.5397
+ },
+ "3gram": {
+  "alpha": 0.2,
+  "val": 2.1769
+ },
+ "trigram_samples": [
+  "şelercikarmemiratürü",
+  "dortafaltunsara",
+  "orun",
+  "isalnık",
+  "yuk",
+  "erparıkonurnerbeleki",
+  "kılımutpköy",
+  "döşmeziliyköprumrçi",
+  "çiftçat",
+  "kurt",
+  "kincey",
+  "aya",
+  "çot",
+  "hak",
+  "kalı",
+  "bükbntlert",
+  "murcik",
+  "ılı",
+  "der",
+  "kaşa"
+ ],
+ "4gram": {
+  "alpha": 0.1,
+  "val": 1.9821
+ },
+ "5gram": {
+  "alpha": 0.1,
+  "val": 2.0529
+ },
+ "6gram": {
+  "alpha": 0.05,
+  "val": 2.2341
+ },
+ "7gram": {
+  "alpha": 0.05,
+  "val": 2.4251
+ },
+ "kn_3gram": {
+  "d": 0.75,
+  "val": 2.1708,
+  "entries": 8397
+ },
+ "kn_4gram": {
+  "d": 0.75,
+  "val": 1.9273,
+  "entries": 39207
+ },
+ "kn_5gram": {
+  "d": 0.9,
+  "val": 1.8403,
+  "entries": 98476
+ },
+ "kn_6gram": {
+  "d": 0.9,
+  "val": 1.8214,
+  "entries": 179293
+ },
+ "kn_pruned": {
+  "order": 3,
+  "min_count": 7,
+  "d": 0.9,
+  "val": 2.2402,
+  "entries": 4192,
+  "bytes": 12576
+ }
+}

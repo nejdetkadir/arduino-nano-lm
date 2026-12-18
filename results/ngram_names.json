@@ -1,0 +1,76 @@
+{
+ "2gram": {
+  "alpha": 0.3,
+  "val": 2.457
+ },
+ "3gram": {
+  "alpha": 0.1,
+  "val": 2.1863
+ },
+ "trigram_samples": [
+  "şekan",
+  "semiye",
+  "sehruzikevni",
+  "ingülsevi",
+  "reth",
+  "mühdöngizel",
+  "gürbeslo",
+  "zin",
+  "ner",
+  "ekire",
+  "suttiye",
+  "raşküptumlzsşbin",
+  "şan",
+  "esit",
+  "ce",
+  "münlamin",
+  "hüb",
+  "ze",
+  "esu",
+  "iddin"
+ ],
+ "4gram": {
+  "alpha": 0.1,
+  "val": 2.1159
+ },
+ "5gram": {
+  "alpha": 0.05,
+  "val": 2.2594
+ },
+ "6gram": {
+  "alpha": 0.1,
+  "val": 2.4839
+ },
+ "7gram": {
+  "alpha": 0.1,
+  "val": 2.6212
+ },
+ "kn_3gram": {
+  "d": 0.6,
+  "val": 2.1756,
+  "entries": 5984
+ },
+ "kn_4gram": {
+  "d": 0.75,
+  "val": 2.0288,
+  "entries": 22847
+ },
+ "kn_5gram": {
+  "d": 0.9,
+  "val": 1.9757,
+  "entries": 51090
+ },
+ "kn_6gram": {
+  "d": 0.9,
+  "val": 1.9784,
+  "entries": 86311
+ },
+ "kn_pruned": {
+  "order": 3,
+  "min_count": 3,
+  "d": 0.9,
+  "val": 2.2018,
+  "entries": 3893,
+  "bytes": 11679
+ }
+}
